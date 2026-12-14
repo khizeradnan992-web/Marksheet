@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Professional Marksheet Generator</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #101b3c, #2455a4);
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            padding: 40px 15px;
+        }
+
+        .main-card {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #123b80, #2879d0);
+            color: white;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        .header h2 {
+            font-weight: bold;
+        }
+
+        .form-area {
+            padding: 30px;
+        }
+
+        .form-control {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn-custom {
+            background: #1456ae;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .btn-custom:hover {
+            background: #0c3978;
+            color: white;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+        }
+
+        .result-card {
+            background: #f1f6ff;
+            border: 1px solid #d5e4ff;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dce5f1;
+        }
+
+        .grade {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1456ae;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .main-card {
+                box-shadow: none;
+            }
+
+            .header {
+                background: #1456ae !important;
+                print-color-adjust: exact;
+            }
+
+            .form-area, .no-print {
+                display: none !important;
+            }
+
+            #result {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="main-card">
+
+    <div class="header">
+        <h2>STUDENT MARKSHEET</h2>
+        <p class="mb-0">Professional Result Management System</p>
+    </div>
+
+    <div class="form-area">
+
+        <h5 class="mb-3">Student Information</h5>
+
+        <input type="text" id="student"
+               class="form-control"
+               placeholder="Enter Student Name">
+
+        <input type="text" id="roll"
+               class="form-control"
+               placeholder="Enter Roll Number">
+
+        <hr>
+
+        <h5 class="mb-3">Enter Subject Marks</h5>
+
+        <label>Geography</label>
+        <input type="number" id="geo" class="form-control"
+               placeholder="Obtained Marks">
+
+        <label>Metrology</label>
+        <input type="number" id="metro" class="form-control"
+               placeholder="Obtained Marks">
+
+        <label>Safety & Tools</label>
+        <input type="number" id="safety" class="form-control"
+               placeholder="Obtained Marks">
+
+        <label>Technical Drawing</label>
+        <input type="number" id="drawing" class="form-control"
+               placeholder="Obtained Marks">
+
+        <label>Physics</label>
+        <input type="number" id="physics" class="form-control"
+               placeholder="Obtained Marks">
+
+        <label>Total Maximum Marks</label>
+        <input type="number" id="total"
+               class="form-control"
+               placeholder="Enter Total Marks">
+
+        <button omarksheet.htmlnclick="marksheet()"marksheet.html
+                class="btn btn-custom w-100 mt-2">
+            Generate Marksheet
+        </button>
+
+        <p id="error" class="text-danger mt-3"></p>
+
+    </div>
+
+    <div id="result" class="px-4 pb-4">
+
+        <div class="result-card">
+
+            <h4 class="text-center mb-4">
+                Examination Result
+            </h4>
+
+            <div class="result-item">
+                <strong>Student Name</strong>
+                <span id="rName"></span>
+            </div>
+
+            <div class="result-item">
+                <strong>Roll Number</strong>
+                <span id="rRoll"></span>
+            </div>
+
+            <div class="result-item">
+                <strong>Obtained Marks</strong>
+                <span id="rObtained"></span>
+            </div>
+
+            <div class="result-item">
+                <strong>Total Marks</strong>
+                <span id="rTotal"></span>
+            </div>
+
+            <div class="result-item">
+                <strong>Percentage</strong>
+                <span id="rPercentage"></span>
+            </div>
+
+            <div class="result-item">
+                <strong>Grade</strong>
+                <span id="rGrade" class="grade"></span>
+            </div>
+
+            <div class="result-item">
+                <strong>Result Status</strong>
+                <span id="rStatus" class="fw-bold"></span>
+            </div>
+
+            <h5 class="text-center mt-4" id="finalMessage"></h5>
+
+        </div>
+
+        <div class="d-flex gap-2 mt-3 no-print">
+            <button onclick="window.print()"
+                    class="btn btn-success w-50">
+                Print Result
+            </button>
+
+            <button onclick="location.reload()"
+                    class="btn btn-secondary w-50">
+                Reset
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function marksheet() {
+
+    let name = document.getElementById("student").value.trim();
+    let roll = document.getElementById("roll").value.trim();
+
+    let geo = Number(document.getElementById("geo").value);
+    let metro = Number(document.getElementById("metro").value);
+    let safety = Number(document.getElementById("safety").value);
+    let drawing = Number(document.getElementById("drawing").value);
+    let physics = Number(document.getElementById("physics").value);
+    let total = Number(document.getElementById("total").value);
+
+    let error = document.getElementById("error");
+
+    error.innerHTML = "";
+    document.getElementById("result").style.display = "none";
+
+    if (!name || !roll) {
+        error.innerHTML = "Please enter student name and roll number!";
+        return;
+    }
+
+    let marks = [geo, metro, safety, drawing, physics];
+
+    if (marks.some(m => !Number.isFinite(m) || m < 0 || m > 100)) {
+        error.innerHTML = "Enter valid subject marks between 0 and 100!";
+        return;
+    }
+
+    if (!Number.isFinite(total) || total <= 0 || total !== 500) {
+        error.innerHTML = "Please enter valid total marks (500)!";
+        return;
+    }
+
+    let obtained = geo + metro + safety + drawing + physics;
+
+    let percentage = (obtained / total) * 100;
+
+    let grade;
+
+    if (percentage >= 90) {
+        grade = "A+";
+    } else if (percentage >= 80) {
+        grade = "A";
+    } else if (percentage >= 70) {
+        grade = "B";
+    } else if (percentage >= 60) {
+        grade = "C";
+    } else if (percentage >= 50) {
+        grade = "D";
+    } else {
+        grade = "F";
+    }
+
+    let status = percentage >= 40 ? "PASS" : "FAIL";
+
+    document.getElementById("rName").innerText = name;
+    document.getElementById("rRoll").innerText = roll;
+
+    document.getElementById("rObtained").innerText =
+        obtained + " Marks";
+
+    document.getElementById("rTotal").innerText =
+        total + " Marks";
+
+    document.getElementById("rPercentage").innerText =
+        percentage.toFixed(2) + "%";
+
+    document.getElementById("rGrade").innerText = grade;
+
+    document.getElementById("rStatus").innerText = status;
+
+    document.getElementById("rStatus").style.color =
+        status === "PASS" ? "green" : "red";
+
+    document.getElementById("finalMessage").innerText =
+        status === "PASS" ? "Congratulations! 🎉" : "Better Luck Next Time!";
+
+    document.getElementById("result").style.display = "block";
+
+}
+
+</script>
+
+</body>
+</html>
